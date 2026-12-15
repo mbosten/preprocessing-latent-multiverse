@@ -33,11 +33,13 @@ def embedding_metrics(
         mst_local_dimension_sample_size: int = 1024,
         return_local_details: bool = False,
     ) -> dict[str, float]:
+    """Compute unsupervised embedding-quality metrics for a given embedding matrix."""
 
     logger.debug("Sampling embedding at size %d for metric computation.", sample_size)
     X = sample_embedding(X, size=sample_size)
+    n, d = X.shape
+    logger.info("Resulting sample shape: %d x %d", n, d)
     
-    """Compute unsupervised embedding-quality metrics for a given embedding matrix."""
     u, s, v = np.linalg.svd(X, compute_uv=True, full_matrices=False)
 
     edges = mst(X)
@@ -54,6 +56,8 @@ def embedding_metrics(
         )
 
     return {
+        "n": n,
+        "d": d,
         "rankme": rankme(X, s=s),
         "rankme_modified": rankme_modified(X, s=s),
         "coherence": coherence(X, u=u),

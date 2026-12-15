@@ -74,6 +74,26 @@ def prepare_embeddings(
         overwrite=overwrite,
     )
 
+# Recompute embedding metrics without recreating the embedding space.
+# This is likely a temporary function to add the latent dimension value to the output metrics table.
+@app.command("recompute-embedding-metrics")
+def recompute_embedding_metrics(
+    universe_index: Annotated[int | None, typer.Option()] = None,
+    split: Annotated[Literal["train", "val", "test"], typer.Option()] = "test",
+):
+    if universe_index is None:
+        raise typer.BadParameter("Universe parameter can not currently be None!")
+
+    u = get_universe(universe_index)
+
+    save_embedding_metrics(
+        universe=u,
+        split=split,
+        overwrite=True,
+    )
+
+
+
 # compute persistent homology and related metrics from embeddings.
 @app.command("prepare-tda")
 def prepare_tda(
